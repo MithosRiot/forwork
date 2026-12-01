@@ -1,19 +1,18 @@
 
 let
-    Source = Final_Records,
-    Total = Table.RowCount(Source),
-    Unmatched = Table.RowCount(Table.SelectRows(Source, each [Final_Category] = "UNMATCHED")),
-    Matched = Total - Unmatched,
-    Assignments = List.Sum(List.Transform(Source[Final_Category], each List.Count(Text.Split(_, "|")))),
-    Result = #table(
-        {"Metric", "Expected", "Actual"},
-        {
-            {"Total Records", 120461, Total},
-            {"Matched Records", 112923, Matched},
-            {"Unmatched Records", 7538, Unmatched},
-            {"Total Assignments Including Unmatched", 146176, Assignments}
-        }
-    ),
-    Validation = Table.AddColumn(Result, "Status", each if [Expected] = [Actual] then "PASS" else "FAIL")
+    Source = Final_Category_Summary,
+    CustomerCategories = List.RemoveItems(Category_Summary[Matched_Categories], {"UNMATCHED"}),
+    Filtered = Table.SelectRows(Source, each List.Contains(CustomerCategories, [Matched_Categories])),
+    Renamed = Table.RenameColumns(Filtered, {{"Matched_Categories", "Customer Category"}, {"Record_Count", "Count"}})
 in
-    Validation
+    Renamed
+
+
+
+let
+    Source = Final_Category_Summary,
+    CustomerCategories = Category_Summary[Matched_Categories],
+    Filtered = Table.SelectRows(Source, each not List.Contains(CustomerCategories, [Matched_Categories]) and [Matched_Categories] <> "UNMATCHED"),
+    Renamed = Table.RenameColumns(Filtered, {{"Matched_Categories", "Proposed Category"}, {"Record_Count", "Count"}})
+in
+    Renamed
