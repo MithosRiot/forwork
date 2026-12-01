@@ -1,1 +1,18 @@
-="["&TEXTJOIN(",",TRUE,MAP(A1:F1,LAMBDA(x,CHAR(34)&SUBSTITUTE(SUBSTITUTE(x&"","\","\\"),CHAR(34),"\"&CHAR(34))&CHAR(34))))&"],"
+let
+    t = [#"List the specific matter in which appearance is entered"]
+in
+    if List.Contains({"ALL MATTERS", "ALL IMMIGRANTS MATTERS", "ALL", "ALL PROCEEDINGS", "ANY AND ALL"}, t) then "All Immigration Matters"
+    else if List.Contains({"MATTERS BEFORE ERO", "ALL MATTERS BEFORE ERO", "ALL ERO", "ALL MATTERS BEFORE ICE/ERO", "ALL MATTERS BEFORE ICE ERO"}, t) then "All Matters Before ERO"
+    else if List.Contains({"REPRESENTATION", "LEGAL REPRESENTATION"}, t) then "General Representation"
+    else if List.Contains({"REMOVAL PROCEEDINGS", "REMOVAL DEFENSE", "REMOVAL", "IN REMOVAL PROCEEDINGS", "ALL REMOVAL MATTERS", "REMOVAL PROCEEDINGS BEFORE ERO"}, t) then "Removal"
+    else if List.Contains({"ICE", "ALL MATTERS BEFORE ICE", "ALL ICE MATTERS", "DHS-ICE"}, t) then "ICE"
+    else if List.Contains({"ERO", "ICE ERO", "ICE-ERO", "ICE/ERO"}, t) then "ERO"
+    else if List.Contains({"EOIR", "ALL MATTERS BEFORE EOIR"}, t) then "EOIR"
+    else if t = "INVESTIGATION" then "Investigation"
+    else if t = "LEGAL CALL" then "Legal Call"
+    else if t = "LEGAL VISIT" then "Legal Visit"
+    else if List.Contains({"CONSULTATION", "LEGAL CONSULTATION"}, t) then "Consultation"
+    else if t = "VOLUNTARY DEPARTURE" then "Voluntary Departure"
+    else if t = "I-246" then "Stay of Removal"
+    else if t = "COMMUNICATION WITH DHS" then "Communication"
+    else "UNMATCHED"
