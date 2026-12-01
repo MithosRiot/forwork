@@ -1,18 +1,36 @@
 
 let
-    Source = Final_Category_Summary,
-    CustomerCategories = List.RemoveItems(Category_Summary[Matched_Categories], {"UNMATCHED"}),
-    Filtered = Table.SelectRows(Source, each List.Contains(CustomerCategories, [Matched_Categories])),
-    Renamed = Table.RenameColumns(Filtered, {{"Matched_Categories", "Customer Category"}, {"Record_Count", "Count"}})
+    Source = Final_Records,
+    Selected = Table.SelectColumns(
+        Source,
+        {
+            "List the specific matter in which appearance is entered",
+            "Final_Category"
+        }
+    ),
+    Split = Table.TransformColumns(
+        Selected,
+        {{"Final_Category", each Text.Split(_, "|"), type list}}
+    ),
+    Expanded = Table.ExpandListColumn(Split, "Final_Category"),
+    Trimmed = Table.TransformColumns(
+        Expanded,
+        {{"Final_Category", Text.Trim, type text}}
+    ),
+    Renamed = Table.RenameColumns(
+        Trimmed,
+        {
+            {"List the specific matter in which appearance is entered", "Specific Matter"},
+            {"Final_Category", "Category Assignment"}
+        }
+    ),
+    Unique = Table.Distinct(Renamed),
+    Sorted = Table.Sort(
+        Unique,
+        {
+            {"Category Assignment", Order.Ascending},
+            {"Specific Matter", Order.Ascending}
+        }
+    )
 in
-    Renamed
-
-
-
-let
-    Source = Final_Category_Summary,
-    CustomerCategories = Category_Summary[Matched_Categories],
-    Filtered = Table.SelectRows(Source, each not List.Contains(CustomerCategories, [Matched_Categories]) and [Matched_Categories] <> "UNMATCHED"),
-    Renamed = Table.RenameColumns(Filtered, {{"Matched_Categories", "Proposed Category"}, {"Record_Count", "Count"}})
-in
-    Renamed
+    Sorted
