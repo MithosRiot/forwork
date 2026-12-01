@@ -1,23 +1,25 @@
-
 let
-    t = [#"List the specific matter in which appearance is entered"]
+    raw = [#"List the specific matter in which appearance is entered"],
+    t = if raw = null then "" else Text.Combine(List.Select(Text.SplitAny(Text.Upper(Text.Replace(raw, Character.FromNumber(160), " ")), " #(tab)#(cr)#(lf)"), each _ <> ""), " ")
 in
-    if List.Contains({"ALL MATTERS", "ALL IMMIGRANTS MATTERS", "ALL", "ALL PROCEEDINGS", "ANY AND ALL", "IMMIGRATION MATTERS", "ALL MATTER", "ALL IMMIGRATION MATTER", "ALL IMMIGRATION PROCEEDINGS", "ALL MATTERS AND FORMS", "ALL IMMIGRATIONS MATTERS", "ANY AND ALL MATTERS", "ALL MATERS", "ALL MATTERS."}, t) then "All Immigration Matters"
-    else if List.Contains({"MATTERS BEFORE ERO", "ALL MATTERS BEFORE ERO", "ALL ERO", "ALL MATTERS BEFORE ICE/ERO", "ALL MATTERS BEFORE ICE ERO", "ALL MATTERS ERO", "ALL MATERS BEFORE ERO", "ALL MATTERS BEFORE THE ERO", "ERO MATTERS", "LL MATTERS BEFORE ERO", "ALL MATTERS BEFORE ICE AND ERO", "ALL MATTERS  BEFORE ERO"}, t) then "All Matters Before ERO"
+    if List.Contains({"ALL MATTERS", "ALL IMMIGRANTS MATTERS", "ALL", "ALL PROCEEDINGS", "ANY AND ALL", "IMMIGRATION MATTERS", "ALL MATTER", "ALL IMMIGRATION MATTER", "ALL IMMIGRATION PROCEEDINGS", "ALL MATTERS AND FORMS", "ALL IMMIGRATIONS MATTERS", "ANY AND ALL MATTERS", "ALL MATERS", "ALL MATTERS.", "ALL IMMIGRATION RELATED MATTERS"}, t) then "All Immigration Matters"
+    else if List.Contains({"MATTERS BEFORE ERO", "ALL MATTERS BEFORE ERO", "ALL ERO", "ALL MATTERS BEFORE ICE/ERO", "ALL MATTERS BEFORE ICE ERO", "ALL MATTERS ERO", "ALL MATERS BEFORE ERO", "ALL MATTERS BEFORE THE ERO", "ERO MATTERS", "LL MATTERS BEFORE ERO", "ALL MATTERS BEFORE ICE AND ERO", "ALL MATTERS BEFORE ICE-ERO", "ALL MATTERS WITH ERO", "ALL MATTERS BEFORE ICE, ERO", "ALL MATTERS BEFOR ERO", "AL MATTERS BEFORE ERO", "ALL ERO MATTER"}, t) then "All Matters Before ERO"
     else if List.Contains({"REPRESENTATION", "LEGAL REPRESENTATION"}, t) then "General Representation"
-    else if List.Contains({"REMOVAL PROCEEDINGS", "REMOVAL DEFENSE", "REMOVAL", "IN REMOVAL PROCEEDINGS", "ALL REMOVAL MATTERS", "REMOVAL PROCEEDINGS BEFORE ERO", "ALL REMOVAL PROCEEDINGS", "REMOVAL PROCEEDING"}, t) then "Removal"
-    else if List.Contains({"ICE", "ALL MATTERS BEFORE ICE", "ALL ICE MATTERS", "DHS-ICE", "ICE REPRESENTATION", "ALL MATTER BEFORE ICE", "ALL REMOVAL OR RETURN OR ADMISSION MATTERS BEFORE ICE"}, t) then "ICE"
-    else if List.Contains({"ERO", "ICE ERO", "ICE-ERO", "ICE/ERO", "ERO ICE"}, t) then "ERO"
-    else if List.Contains({"EOIR", "ALL MATTERS BEFORE EOIR", "IMMIGRATION COURT"}, t) then "EOIR"
+    else if List.Contains({"REMOVAL PROCEEDINGS", "REMOVAL DEFENSE", "REMOVAL", "IN REMOVAL PROCEEDINGS", "ALL REMOVAL MATTERS", "REMOVAL PROCEEDINGS BEFORE ERO", "ALL REMOVAL PROCEEDINGS", "REMOVAL PROCEEDING", "REMOVAL MATTERS", "REMOVAL PROCEEDINGS ONLY", "REMOVAL CASE", "ICE - REMOVAL MATTER"}, t) then "Removal"
+    else if List.Contains({"ICE", "ALL MATTERS BEFORE ICE", "ALL ICE MATTERS", "DHS-ICE", "ICE REPRESENTATION", "ALL MATTER BEFORE ICE", "ALL REMOVAL OR RETURN OR ADMISSION MATTERS BEFORE ICE", "ICE ALL MATTERS", "ICE MATTERS"}, t) then "ICE"
+    else if List.Contains({"ERO", "ICE ERO", "ICE-ERO", "ICE/ERO", "ERO ICE", "ERO, ICE"}, t) then "ERO"
+    else if List.Contains({"EOIR", "ALL MATTERS BEFORE EOIR", "IMMIGRATION COURT", "EOIR REPRESENTATION"}, t) then "EOIR"
+    else if List.Contains({"USCIS", "ALL USCIS MATTERS"}, t) then "USCIS"
     else if t = "ALL MATTERS BEFORE DHS" then "DHS"
     else if t = "INVESTIGATION" then "Investigation"
     else if List.Contains({"LEGAL CALL", "LEGAL PHONE CALL"}, t) then "Legal Call"
-    else if List.Contains({"LEGAL VISIT", "LEGAL VISITATION", "REMOTE ATTORNEY VISIT"}, t) then "Legal Visit"
-    else if List.Contains({"CONSULTATION", "LEGAL CONSULTATION"}, t) then "Consultation"
+    else if List.Contains({"LEGAL VISIT", "LEGAL VISITATION", "REMOTE ATTORNEY VISIT", "ATTORNEY VISIT"}, t) then "Legal Visit"
+    else if List.Contains({"CONSULTATION", "LEGAL CONSULTATION", "INITIAL CONSULTATION", "CONSULTATION ONLY"}, t) then "Consultation"
     else if t = "VOLUNTARY DEPARTURE" then "Voluntary Departure"
     else if t = "I-246" then "Stay of Removal"
-    else if List.Contains({"COMMUNICATION WITH DHS", "ICE COMMUNICATION"}, t) then "Communication"
+    else if List.Contains({"COMMUNICATION WITH DHS", "ICE COMMUNICATION", "ICE COMMUNICATIONS", "COMMUNICATION WITH ICE"}, t) then "Communication"
     else if t = "REQUEST FOR RELEASE" then "Parole or Release"
     else if t = "PRE-REPRESENTATIONAL" then "Pre-Representation"
     else if t = "MOTION TO REOPEN" then "Motion to Reopen"
+    else if List.Contains({"42B", "42A", "EOIR-42B", "EOIR-42A"}, t) then "Other Immigration Relief"
     else "UNMATCHED"
