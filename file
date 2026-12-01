@@ -1,11 +1,8 @@
-    else if List.Contains({"PRE-REPRESENTATIONAL CONSULTATION", "PRE-REPRESENTATION", "PRE REPRESENTATIONAL"}, t) then "Pre-Representation"
-    else if List.Contains({"ERO/ICE", "ICE, ERO"}, t) then "ERO"
-    else if List.Contains({"EOIR PROCEEDINGS", "ALL MATTERS BEFORE THE IMMIGRATION COURT"}, t) then "EOIR"
-    else if t = "RELEASE" then "Parole or Release"
-    else if t = "EOIR 42B" then "Other Immigration Relief"
-    else if t = "ERO ALL MATTERS" then "All Matters Before ERO"
-    else if List.Contains({"COMMUNICATIONS WITH ICE", "COMMUNICATION WITH ICE/ERO"}, t) then "Communication"
-    else if List.Contains({"ALL MATTERS BEFORE ICE.", "ALL REMOVAL OR RETURN OR ADMISSION MATTERS BEFORE ICE."}, t) then "ICE"
-    else if t = "LEGAL CONSULT" then "Consultation"
-    else if t = "ALL FORMS AND MATTERS" then "All Immigration Matters"
-    else "UNMATCHED"
+let
+    Original = Table.SelectRows(Category_Summary, each [Matched_Categories] <> "UNMATCHED"),
+    Additional = Table.RenameColumns(Unmatched_Summary, {{"Proposed_Category", "Matched_Categories"}, {"Total Records", "Record_Count"}}),
+    Combined = Table.Combine({Original, Additional}),
+    Grouped = Table.Group(Combined, {"Matched_Categories"}, {{"Record_Count", each List.Sum([Record_Count]), Int64.Type}}),
+    Sorted = Table.Sort(Grouped, {{"Record_Count", Order.Descending}})
+in
+    Sorted
