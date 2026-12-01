@@ -1,12 +1,16 @@
-= let
-    Source = #"Trimmed Text",
-    Normalized = Table.AddColumn(Source, "Lookup_Key", each Text.Upper(Text.Trim(Text.Clean([#"List the specific matter in which appearance is entered"]))), type text),
-    Merged = Table.NestedJoin(Normalized, {"Lookup_Key"}, Additional_Category_Lookup, {"List the specific matter in which appearance is entered"}, "Lookup", JoinKind.LeftOuter),
-    Expanded = Table.ExpandTableColumn(Merged, "Lookup", {"Proposed_Category"}, {"Proposed_Category"}),
-    Classified = Table.AddColumn(Expanded, "Final_Category", each
-        if [Matched_Categories] <> "UNMATCHED" then [Matched_Categories]
-        else if [Proposed_Category] <> null then [Proposed_Category]
-        else "UNMATCHED", type text),
-    Result = Table.RemoveColumns(Classified, {"Lookup_Key"})
+let
+    Source = Final_Records,
+    Total = Table.RowCount(Source),
+    Unmatched = Table.RowCount(Table.SelectRows(Source, each [Final_Category] = "UNMATCHED")),
+    Matched = Total - Unmatched,
+    Result = #table(
+        {"Metric", "Expected", "Actual"},
+        {
+            {"Total Records", 146176, Total},
+            {"Matched Records", 138638, Matched},
+            {"Unmatched Records", 7538, Unmatched}
+        }
+    ),
+    Validation = Table.AddColumn(Result, "Status", each if [Expected] = [Actual] then "PASS" else "FAIL")
 in
-    Result
+    Validation
