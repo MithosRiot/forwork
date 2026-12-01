@@ -1,8 +1,12 @@
-let
-    Original = Table.SelectRows(Category_Summary, each [Matched_Categories] <> "UNMATCHED"),
-    Additional = Table.RenameColumns(Unmatched_Summary, {{"Proposed_Category", "Matched_Categories"}, {"Total Records", "Record_Count"}}),
-    Combined = Table.Combine({Original, Additional}),
-    Grouped = Table.Group(Combined, {"Matched_Categories"}, {{"Record_Count", each List.Sum([Record_Count]), Int64.Type}}),
-    Sorted = Table.Sort(Grouped, {{"Record_Count", Order.Descending}})
+= let
+    Source = #"Trimmed Text",
+    Normalized = Table.AddColumn(Source, "Lookup_Key", each Text.Upper(Text.Trim(Text.Clean([#"List the specific matter in which appearance is entered"]))), type text),
+    Merged = Table.NestedJoin(Normalized, {"Lookup_Key"}, Additional_Category_Lookup, {"List the specific matter in which appearance is entered"}, "Lookup", JoinKind.LeftOuter),
+    Expanded = Table.ExpandTableColumn(Merged, "Lookup", {"Proposed_Category"}, {"Proposed_Category"}),
+    Classified = Table.AddColumn(Expanded, "Final_Category", each
+        if [Matched_Categories] <> "UNMATCHED" then [Matched_Categories]
+        else if [Proposed_Category] <> null then [Proposed_Category]
+        else "UNMATCHED", type text),
+    Result = Table.RemoveColumns(Classified, {"Lookup_Key"})
 in
-    Sorted
+    Result
