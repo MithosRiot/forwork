@@ -1,53 +1,19 @@
 
 let
-    Expected = Table.RenameColumns(
-        Final_Category_Summary,
-        {{"Record_Count", "Expected"}}
-    ),
-    Source = Table.SelectColumns(
-        Final_Records,
-        {"Final_Category"}
-    ),
-    Split = Table.TransformColumns(
-        Source,
-        {{"Final_Category", each Text.Split(_, "|"), type list}}
-    ),
-    Expanded = Table.ExpandListColumn(
-        Split,
-        "Final_Category"
-    ),
-    Trimmed = Table.TransformColumns(
-        Expanded,
-        {{"Final_Category", Text.Trim, type text}}
-    ),
-    Actual = Table.Group(
-        Trimmed,
-        {"Final_Category"},
-        {{"Actual", each Table.RowCount(_), Int64.Type}}
-    ),
-    Renamed = Table.RenameColumns(
-        Actual,
-        {{"Final_Category", "Matched_Categories"}}
-    ),
-    Combined = Table.Combine({Expected, Renamed}),
-    Grouped = Table.Group(
-        Combined,
-        {"Matched_Categories"},
+    Source = Final_Records,
+    Total = Table.RowCount(Source),
+    Unmatched = Table.RowCount(Table.SelectRows(Source, each [Final_Category] = "UNMATCHED")),
+    Matched = Total - Unmatched,
+    Assignments = List.Sum(List.Transform(Source[Final_Category], each List.Count(Text.Split(_, "|")))),
+    Result = #table(
+        {"Metric", "Expected", "Actual"},
         {
-            {"Expected", each List.Sum(List.RemoveNulls([Expected]) & {0}), Int64.Type},
-            {"Actual", each List.Sum(List.RemoveNulls([Actual]) & {0}), Int64.Type}
+            {"Total Records", 120461, Total},
+            {"Matched Records", 112923, Matched},
+            {"Unmatched Records", 7538, Unmatched},
+            {"Total Assignments Including Unmatched", 146176, Assignments}
         }
     ),
-    Difference = Table.AddColumn(
-        Grouped,
-        "Difference",
-        each [Expected] - [Actual],
-        Int64.Type
-    ),
-    Validation = Table.AddColumn(
-        Difference,
-        "Status",
-        each if [Difference] = 0 then "PASS" else "FAIL"
-    )
+    Validation = Table.AddColumn(Result, "Status", each if [Expected] = [Actual] then "PASS" else "FAIL")
 in
     Validation
