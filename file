@@ -4,8 +4,24 @@ let
         Final_Category_Summary,
         {{"Record_Count", "Expected"}}
     ),
-    Actual = Table.Group(
+    Source = Table.SelectColumns(
         Final_Records,
+        {"Final_Category"}
+    ),
+    Split = Table.TransformColumns(
+        Source,
+        {{"Final_Category", each Text.Split(_, "|"), type list}}
+    ),
+    Expanded = Table.ExpandListColumn(
+        Split,
+        "Final_Category"
+    ),
+    Trimmed = Table.TransformColumns(
+        Expanded,
+        {{"Final_Category", Text.Trim, type text}}
+    ),
+    Actual = Table.Group(
+        Trimmed,
         {"Final_Category"},
         {{"Actual", each Table.RowCount(_), Int64.Type}}
     ),
@@ -28,9 +44,10 @@ let
         each [Expected] - [Actual],
         Int64.Type
     ),
-    Sorted = Table.Sort(
+    Validation = Table.AddColumn(
         Difference,
-        {{"Difference", Order.Descending}}
+        "Status",
+        each if [Difference] = 0 then "PASS" else "FAIL"
     )
 in
-    Sorted
+    Validation
