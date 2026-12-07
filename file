@@ -1,36 +1,69 @@
 
-let
-    Source = Final_Records,
-    Selected = Table.SelectColumns(
-        Source,
-        {
-            "List the specific matter in which appearance is entered",
-            "Final_Category"
-        }
-    ),
-    Split = Table.TransformColumns(
-        Selected,
-        {{"Final_Category", each Text.Split(_, "|"), type list}}
-    ),
-    Expanded = Table.ExpandListColumn(Split, "Final_Category"),
-    Trimmed = Table.TransformColumns(
-        Expanded,
-        {{"Final_Category", Text.Trim, type text}}
-    ),
-    Renamed = Table.RenameColumns(
-        Trimmed,
-        {
-            {"List the specific matter in which appearance is entered", "Specific Matter"},
-            {"Final_Category", "Category Assignment"}
-        }
-    ),
-    Unique = Table.Distinct(Renamed),
-    Sorted = Table.Sort(
-        Unique,
-        {
-            {"Category Assignment", Order.Ascending},
-            {"Specific Matter", Order.Ascending}
-        }
-    )
-in
-    Sorted
+Option Explicit
+
+' Typography
+Public Const fontFamily As String = "Segoe UI"
+Public Const fontSizeSmall As Single = 9
+Public Const fontSizeNormal As Single = 10
+Public Const fontSizeMedium As Single = 12
+Public Const fontSizeLarge As Single = 16
+Public Const fontSizeTitle As Single = 22
+
+' Spacing
+Public Const spacingXs As Single = 4
+Public Const spacingSm As Single = 8
+Public Const spacingMd As Single = 16
+Public Const spacingLg As Single = 24
+Public Const spacingXl As Single = 32
+
+' Layout
+Public Const navigationWidth As Single = 180
+Public Const headerHeight As Single = 56
+Public Const footerHeight As Single = 28
+Public Const buttonHeight As Single = 32
+Public Const inputHeight As Single = 24
+
+' Colors
+Public Function colorPrimary() As Long
+    colorPrimary = RGB(37, 99, 235)
+End Function
+
+Public Function colorNavigation() As Long
+    colorNavigation = RGB(30, 41, 59)
+End Function
+
+Public Function colorBackground() As Long
+    colorBackground = RGB(241, 245, 249)
+End Function
+
+Public Function colorSurface() As Long
+    colorSurface = RGB(255, 255, 255)
+End Function
+
+Public Function colorTextPrimary() As Long
+    colorTextPrimary = RGB(15, 23, 42)
+End Function
+
+Public Function colorTextSecondary() As Long
+    colorTextSecondary = RGB(100, 116, 139)
+End Function
+
+Public Function colorBorder() As Long
+    colorBorder = RGB(203, 213, 225)
+End Function
+
+Public Function colorSuccess() As Long
+    colorSuccess = RGB(22, 163, 74)
+End Function
+
+Public Function colorWarning() As Long
+    colorWarning = RGB(217, 119, 6)
+End Function
+
+Public Function colorError() As Long
+    colorError = RGB(220, 38, 38)
+End Function
+
+Public Function colorTextInverse() As Long
+    colorTextInverse = RGB(255, 255, 255)
+End Function
