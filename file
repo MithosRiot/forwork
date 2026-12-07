@@ -6,6 +6,7 @@ Private pnlNavigation As MSForms.Frame
 Private Sub UserForm_Initialize()
 
     applyTheme
+    configureWindow
     buildNavigation
 
 End Sub
@@ -23,7 +24,16 @@ Private Sub applyTheme()
 
 End Sub
 
+Private Sub configureWindow()
+
+    Me.Width = Application.Width * appWidthRatio
+    Me.Height = Application.Height * appHeightRatio
+
+End Sub
+
 Private Sub buildNavigation()
+
+    Dim currentY As Single
 
     Set pnlNavigation = createPanel( _
         Me, _
@@ -36,25 +46,46 @@ Private Sub buildNavigation()
 
     createLabel pnlNavigation, _
         "lblAppName", _
-        "Reporting Center", _
+        appName, _
         spacingMd, spacingLg, _
         navigationWidth - (spacingMd * 2), _
-        24, colorTextInverse(), _
+        40, colorTextInverse(), _
         fontSizeLarge, True
+
+    currentY = 88
 
     createLabel pnlNavigation, _
         "lblNavigationHeading", _
         "WORKSPACE", _
-        spacingMd, 72, _
+        spacingMd, currentY, _
         navigationWidth - (spacingMd * 2), _
-        16, RGB(148, 163, 184), _
+        24, RGB(148, 163, 184), _
         fontSizeSmall, True
 
-    createNavigationButton "btnHome", "Home", 96
-    createNavigationButton "btnReports", "Available Reports", 136
-    createNavigationButton "btnDataSources", "Data Sources", 176
-    createNavigationButton "btnHistory", "Report History", 216
-    createNavigationButton "btnSettings", "Settings", 256
+    currentY = currentY + 32
+
+    createNavigationButton "btnHome", _
+        "Home", currentY
+
+    currentY = currentY + buttonHeight + spacingSm
+
+    createNavigationButton "btnReports", _
+        "Available Reports", currentY
+
+    currentY = currentY + buttonHeight + spacingSm
+
+    createNavigationButton "btnDataSources", _
+        "Data Sources", currentY
+
+    currentY = currentY + buttonHeight + spacingSm
+
+    createNavigationButton "btnHistory", _
+        "Report History", currentY
+
+    currentY = currentY + buttonHeight + spacingSm
+
+    createNavigationButton "btnSettings", _
+        "Settings", currentY
 
     createLabel pnlNavigation, _
         "lblAppVersion", _
@@ -62,7 +93,7 @@ Private Sub buildNavigation()
         spacingMd, _
         pnlNavigation.Height - spacingXl, _
         navigationWidth - (spacingMd * 2), _
-        16, RGB(148, 163, 184), _
+        24, RGB(148, 163, 184), _
         fontSizeSmall
 
 End Sub
