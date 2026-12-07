@@ -1,103 +1,84 @@
 
 Option Explicit
 
-Public Function createPanel( _
-    ByVal parent As Object, _
-    ByVal controlName As String, _
-    ByVal x As Single, _
-    ByVal y As Single, _
-    ByVal panelWidth As Single, _
-    ByVal panelHeight As Single, _
-    ByVal backgroundColor As Long) As MSForms.Frame
+Private pnlNavigation As MSForms.Frame
 
-    Dim control As MSForms.Frame
+Private Sub UserForm_Initialize()
 
-    Set control = parent.Controls.Add( _
-        "Forms.Frame.1", controlName, True)
+    applyTheme
+    buildNavigation
 
-    With control
+End Sub
 
-        .Caption = vbNullString
-        .Left = x
-        .Top = y
-        .Width = panelWidth
-        .Height = panelHeight
-        .BackColor = backgroundColor
-        .BorderStyle = fmBorderStyleNone
-        .SpecialEffect = fmSpecialEffectFlat
+Private Sub applyTheme()
 
-    End With
+    With Me
 
-    Set createPanel = control
-
-End Function
-
-Public Function createLabel( _
-    ByVal parent As Object, _
-    ByVal controlName As String, _
-    ByVal labelText As String, _
-    ByVal x As Single, _
-    ByVal y As Single, _
-    ByVal labelWidth As Single, _
-    ByVal labelHeight As Single, _
-    ByVal textColor As Long, _
-    Optional ByVal textSize As Single = fontSizeNormal, _
-    Optional ByVal isBold As Boolean = False) As MSForms.Label
-
-    Dim control As MSForms.Label
-
-    Set control = parent.Controls.Add( _
-        "Forms.Label.1", controlName, True)
-
-    With control
-
-        .Caption = labelText
-        .Left = x
-        .Top = y
-        .Width = labelWidth
-        .Height = labelHeight
-        .BackStyle = fmBackStyleTransparent
-        .ForeColor = textColor
-        .Font.Name = fontFamily
-        .Font.Size = textSize
-        .Font.Bold = isBold
-
-    End With
-
-    Set createLabel = control
-
-End Function
-
-Public Function createButton( _
-    ByVal parent As Object, _
-    ByVal controlName As String, _
-    ByVal buttonText As String, _
-    ByVal x As Single, _
-    ByVal y As Single, _
-    ByVal buttonWidth As Single, _
-    ByVal backgroundColor As Long, _
-    ByVal textColor As Long) As MSForms.CommandButton
-
-    Dim control As MSForms.CommandButton
-
-    Set control = parent.Controls.Add( _
-        "Forms.CommandButton.1", controlName, True)
-
-    With control
-
-        .Caption = buttonText
-        .Left = x
-        .Top = y
-        .Width = buttonWidth
-        .Height = buttonHeight
-        .BackColor = backgroundColor
-        .ForeColor = textColor
+        .Caption = appName
+        .BackColor = colorBackground()
         .Font.Name = fontFamily
         .Font.Size = fontSizeNormal
-        .Font.Bold = True
 
     End With
 
-    Set createButton = control
+End Sub
 
-End Function
+Private Sub buildNavigation()
+
+    Set pnlNavigation = createPanel( _
+        Me, _
+        "pnlNavigation", _
+        0, _
+        0, _
+        navigationWidth, _
+        Me.InsideHeight, _
+        colorNavigation())
+
+    createLabel pnlNavigation, _
+        "lblAppName", _
+        "Reporting Center", _
+        spacingMd, spacingLg, _
+        navigationWidth - (spacingMd * 2), _
+        24, colorTextInverse(), _
+        fontSizeLarge, True
+
+    createLabel pnlNavigation, _
+        "lblNavigationHeading", _
+        "WORKSPACE", _
+        spacingMd, 72, _
+        navigationWidth - (spacingMd * 2), _
+        16, RGB(148, 163, 184), _
+        fontSizeSmall, True
+
+    createNavigationButton "btnHome", "Home", 96
+    createNavigationButton "btnReports", "Available Reports", 136
+    createNavigationButton "btnDataSources", "Data Sources", 176
+    createNavigationButton "btnHistory", "Report History", 216
+    createNavigationButton "btnSettings", "Settings", 256
+
+    createLabel pnlNavigation, _
+        "lblAppVersion", _
+        "Version " & appVersion, _
+        spacingMd, _
+        pnlNavigation.Height - spacingXl, _
+        navigationWidth - (spacingMd * 2), _
+        16, RGB(148, 163, 184), _
+        fontSizeSmall
+
+End Sub
+
+Private Sub createNavigationButton( _
+    ByVal controlName As String, _
+    ByVal buttonText As String, _
+    ByVal y As Single)
+
+    createButton pnlNavigation, _
+        controlName, _
+        buttonText, _
+        spacingSm, _
+        y, _
+        navigationWidth - (spacingSm * 2), _
+        colorNavigation(), _
+        colorTextInverse()
+
+End Sub
