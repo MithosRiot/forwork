@@ -1,69 +1,103 @@
 
 Option Explicit
 
-' Typography
-Public Const fontFamily As String = "Segoe UI"
-Public Const fontSizeSmall As Single = 9
-Public Const fontSizeNormal As Single = 10
-Public Const fontSizeMedium As Single = 12
-Public Const fontSizeLarge As Single = 16
-Public Const fontSizeTitle As Single = 22
+Public Function createPanel( _
+    ByVal parent As Object, _
+    ByVal controlName As String, _
+    ByVal x As Single, _
+    ByVal y As Single, _
+    ByVal panelWidth As Single, _
+    ByVal panelHeight As Single, _
+    ByVal backgroundColor As Long) As MSForms.Frame
 
-' Spacing
-Public Const spacingXs As Single = 4
-Public Const spacingSm As Single = 8
-Public Const spacingMd As Single = 16
-Public Const spacingLg As Single = 24
-Public Const spacingXl As Single = 32
+    Dim control As MSForms.Frame
 
-' Layout
-Public Const navigationWidth As Single = 180
-Public Const headerHeight As Single = 56
-Public Const footerHeight As Single = 28
-Public Const buttonHeight As Single = 32
-Public Const inputHeight As Single = 24
+    Set control = parent.Controls.Add( _
+        "Forms.Frame.1", controlName, True)
 
-' Colors
-Public Function colorPrimary() As Long
-    colorPrimary = RGB(37, 99, 235)
+    With control
+
+        .Caption = vbNullString
+        .Left = x
+        .Top = y
+        .Width = panelWidth
+        .Height = panelHeight
+        .BackColor = backgroundColor
+        .BorderStyle = fmBorderStyleNone
+        .SpecialEffect = fmSpecialEffectFlat
+
+    End With
+
+    Set createPanel = control
+
 End Function
 
-Public Function colorNavigation() As Long
-    colorNavigation = RGB(30, 41, 59)
+Public Function createLabel( _
+    ByVal parent As Object, _
+    ByVal controlName As String, _
+    ByVal labelText As String, _
+    ByVal x As Single, _
+    ByVal y As Single, _
+    ByVal labelWidth As Single, _
+    ByVal labelHeight As Single, _
+    ByVal textColor As Long, _
+    Optional ByVal textSize As Single = fontSizeNormal, _
+    Optional ByVal isBold As Boolean = False) As MSForms.Label
+
+    Dim control As MSForms.Label
+
+    Set control = parent.Controls.Add( _
+        "Forms.Label.1", controlName, True)
+
+    With control
+
+        .Caption = labelText
+        .Left = x
+        .Top = y
+        .Width = labelWidth
+        .Height = labelHeight
+        .BackStyle = fmBackStyleTransparent
+        .ForeColor = textColor
+        .Font.Name = fontFamily
+        .Font.Size = textSize
+        .Font.Bold = isBold
+
+    End With
+
+    Set createLabel = control
+
 End Function
 
-Public Function colorBackground() As Long
-    colorBackground = RGB(241, 245, 249)
-End Function
+Public Function createButton( _
+    ByVal parent As Object, _
+    ByVal controlName As String, _
+    ByVal buttonText As String, _
+    ByVal x As Single, _
+    ByVal y As Single, _
+    ByVal buttonWidth As Single, _
+    ByVal backgroundColor As Long, _
+    ByVal textColor As Long) As MSForms.CommandButton
 
-Public Function colorSurface() As Long
-    colorSurface = RGB(255, 255, 255)
-End Function
+    Dim control As MSForms.CommandButton
 
-Public Function colorTextPrimary() As Long
-    colorTextPrimary = RGB(15, 23, 42)
-End Function
+    Set control = parent.Controls.Add( _
+        "Forms.CommandButton.1", controlName, True)
 
-Public Function colorTextSecondary() As Long
-    colorTextSecondary = RGB(100, 116, 139)
-End Function
+    With control
 
-Public Function colorBorder() As Long
-    colorBorder = RGB(203, 213, 225)
-End Function
+        .Caption = buttonText
+        .Left = x
+        .Top = y
+        .Width = buttonWidth
+        .Height = buttonHeight
+        .BackColor = backgroundColor
+        .ForeColor = textColor
+        .Font.Name = fontFamily
+        .Font.Size = fontSizeNormal
+        .Font.Bold = True
 
-Public Function colorSuccess() As Long
-    colorSuccess = RGB(22, 163, 74)
-End Function
+    End With
 
-Public Function colorWarning() As Long
-    colorWarning = RGB(217, 119, 6)
-End Function
+    Set createButton = control
 
-Public Function colorError() As Long
-    colorError = RGB(220, 38, 38)
-End Function
-
-Public Function colorTextInverse() As Long
-    colorTextInverse = RGB(255, 255, 255)
 End Function
