@@ -1,3 +1,5 @@
-=IF($S83="","",COUNTIFS('ERO Case Table'!$H:$H,$S$6,'ERO Case Table'!$F:$F,">="&$S83,'ERO Case Table'!$F:$F,"<"&$T83,'ERO Case Table'!$U:$U,"=Detainee"))
+='ERO Case Report'!$D$16:INDEX('ERO Case Report'!$D$16:$D$27,MAX(1,COUNT('ERO Case Report'!$S$83:$S$94)))
 
-=IF($S83="","",COUNTIFS('ERO Case Table'!$H:$H,$S$6,'ERO Case Table'!$F:$F,">="&$S83,'ERO Case Table'!$F:$F,"<"&$T83,'ERO Case Table'!$U:$U,"<>Detainee"))
+='ERO Case Report'!$E$16:INDEX('ERO Case Report'!$E$16:$E$27,MAX(1,COUNT('ERO Case Report'!$S$83:$S$94)))
+
+='ERO Case Report'!$F$16:INDEX('ERO Case Report'!$F$16:$F$27,MAX(1,COUNT('ERO Case Report'!$S$83:$S$94)))
