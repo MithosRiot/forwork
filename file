@@ -1,5 +1,5 @@
-='ERO Case Report'!$D$16:INDEX('ERO Case Report'!$D$16:$D$27,MAX(1,COUNT('ERO Case Report'!$S$83:$S$94)))
+=LET(monthCount,COUNT($S$83:$S$94),rowNum,ROW()-15,IF(monthCount=0,"",IF(rowNum<=monthCount,$R83,IF(rowNum=monthCount+1,"Totals:",IF(rowNum=monthCount+2,"Grand Total:","")))))
 
-='ERO Case Report'!$E$16:INDEX('ERO Case Report'!$E$16:$E$27,MAX(1,COUNT('ERO Case Report'!$S$83:$S$94)))
+=IF(D16="","",IF(D16="Totals:",SUM(E$15:E15),IF(D16="Grand Total:",SUM(E15:F15),COUNTIFS('ERO Case Table'!$H:$H,$S$6,'ERO Case Table'!$F:$F,">="&$S83,'ERO Case Table'!$F:$F,"<"&$T83,'ERO Case Table'!$U:$U,"=Detainee"))))
 
-='ERO Case Report'!$F$16:INDEX('ERO Case Report'!$F$16:$F$27,MAX(1,COUNT('ERO Case Report'!$S$83:$S$94)))
+=IF(OR(D16="",D16="Grand Total:"),"",IF(D16="Totals:",SUM(F$15:F15),COUNTIFS('ERO Case Table'!$H:$H,$S$6,'ERO Case Table'!$F:$F,">="&$S83,'ERO Case Table'!$F:$F,"<"&$T83,'ERO Case Table'!$U:$U,"<>Detainee")))
