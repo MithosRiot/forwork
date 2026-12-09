@@ -1,5 +1,41 @@
-=LET(monthCount,COUNT($S$83:$S$94),rowNum,ROW()-15,IF(monthCount=0,"",IF(rowNum<=monthCount,$R83,IF(rowNum=monthCount+1,"Totals:",IF(rowNum=monthCount+2,"Grand Total:","")))))
 
-=IF(D16="","",IF(D16="Totals:",SUM(E$15:E15),IF(D16="Grand Total:",SUM(E15:F15),COUNTIFS('ERO Case Table'!$H:$H,$S$6,'ERO Case Table'!$F:$F,">="&$S83,'ERO Case Table'!$F:$F,"<"&$T83,'ERO Case Table'!$U:$U,"=Detainee"))))
+Private Sub buildStatusBar()
 
-=IF(OR(D16="",D16="Grand Total:"),"",IF(D16="Totals:",SUM(F$15:F15),COUNTIFS('ERO Case Table'!$H:$H,$S$6,'ERO Case Table'!$F:$F,">="&$S83,'ERO Case Table'!$F:$F,"<"&$T83,'ERO Case Table'!$U:$U,"<>Detainee")))
+    Dim contentWidth As Single
+
+    contentWidth = Me.InsideWidth - navigationWidth
+
+    Set pnlStatusBar = createPanel( _
+        Me, _
+        "pnlStatusBar", _
+        navigationWidth, _
+        Me.InsideHeight - footerHeight, _
+        contentWidth, _
+        footerHeight, _
+        colorSurface())
+
+    Set lblStatus = createLabel( _
+        pnlStatusBar, _
+        "lblStatus", _
+        "Ready", _
+        spacingMd, _
+        spacingSm, _
+        contentWidth - 220, _
+        24, _
+        colorSuccess(), _
+        fontSizeSmall, True)
+
+    Set lblStatusTime = createLabel( _
+        pnlStatusBar, _
+        "lblStatusTime", _
+        Format(Now, "hh:mm AM/PM"), _
+        contentWidth - 180, _
+        spacingSm, _
+        164, _
+        24, _
+        colorTextSecondary(), _
+        fontSizeSmall)
+
+    lblStatusTime.TextAlign = fmTextAlignRight
+
+End Sub
