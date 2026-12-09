@@ -1,28 +1,60 @@
 
-Public Sub updateStatus( _
-    ByVal statusMessage As String, _
-    Optional ByVal statusType As String = "info")
+Private Sub buildStatusBar()
 
-    lblStatus.Caption = statusMessage
+    Dim contentWidth As Single
+    Dim statusWidth As Single
+    Dim timeWidth As Single
+    Dim showTime As Boolean
 
-    Select Case LCase(statusType)
+    contentWidth = Me.InsideWidth - navigationWidth
+    timeWidth = 100
 
-        Case "success"
-            lblStatus.ForeColor = colorSuccess()
+    showTime = (contentWidth >= 320)
 
-        Case "warning"
-            lblStatus.ForeColor = colorWarning()
+    statusWidth = contentWidth - (spacingMd * 2)
 
-        Case "error"
-            lblStatus.ForeColor = colorError()
+    If showTime Then
 
-        Case Else
-            lblStatus.ForeColor = colorTextSecondary()
+        statusWidth = statusWidth - _
+                      timeWidth - spacingSm
 
-    End Select
+    End If
 
-    lblStatusTime.Caption = Format(Now, "hh:mm AM/PM")
+    Set pnlStatusBar = createPanel( _
+        Me, _
+        "pnlStatusBar", _
+        navigationWidth, _
+        Me.InsideHeight - footerHeight, _
+        contentWidth, _
+        footerHeight, _
+        colorSurface())
 
-    Me.Repaint
+    Set lblStatus = createLabel( _
+        pnlStatusBar, _
+        "lblStatus", _
+        "Ready", _
+        spacingMd, _
+        spacingSm, _
+        statusWidth, _
+        24, _
+        colorSuccess(), _
+        fontSizeSmall, True)
+
+    If showTime Then
+
+        Set lblStatusTime = createLabel( _
+            pnlStatusBar, _
+            "lblStatusTime", _
+            Format(Now, "hh:mm AM/PM"), _
+            contentWidth - timeWidth - spacingMd, _
+            spacingSm, _
+            timeWidth, _
+            24, _
+            colorTextSecondary(), _
+            fontSizeSmall)
+
+        lblStatusTime.TextAlign = fmTextAlignRight
+
+    End If
 
 End Sub
