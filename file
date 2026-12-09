@@ -1,34 +1,20 @@
 
-Public Sub navigateTo(ByVal pageKey As String)
+Private Sub showPlaceholder( _
+    ByVal pageTitle As String, _
+    ByVal pageDescription As String)
 
-    Select Case pageKey
+    clearContent
 
-        Case "btnHome"
+    updateHeader pageTitle, pageDescription
 
-            showHome
-
-        Case "btnReports"
-
-            showPlaceholder "Available Reports", _
-                "Select and generate reports."
-
-        Case "btnDataSources"
-
-            showPlaceholder "Data Sources", _
-                "Manage report data sources."
-
-        Case "btnHistory"
-
-            showPlaceholder "Report History", _
-                "Review previous report executions."
-
-        Case "btnSettings"
-
-            showPlaceholder "Settings", _
-                "Manage application preferences."
-
-    End Select
-
-    updateStatus "Ready", "success"
+    createLabel pnlContent, _
+        "lblPlaceholder", _
+        "Coming soon", _
+        spacingLg, _
+        spacingLg, _
+        pnlContent.InsideWidth - (spacingLg * 2), _
+        48, _
+        colorTextSecondary(), _
+        fontSizeMedium
 
 End Sub
