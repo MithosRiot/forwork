@@ -1,20 +1,42 @@
 
-Private Sub showPlaceholder( _
-    ByVal pageTitle As String, _
-    ByVal pageDescription As String)
+Public Sub initializeReportRegistry()
 
-    clearContent
+    Dim targetSheet As Worksheet
+    Dim reportTable As ListObject
+    Dim headers As Variant
+    Dim columnIndex As Long
 
-    updateHeader pageTitle, pageDescription
+    Set targetSheet = ThisWorkbook.Worksheets(sheetReports)
 
-    createLabel pnlContent, _
-        "lblPlaceholder", _
-        "Coming soon", _
-        spacingLg, _
-        spacingLg, _
-        pnlContent.InsideWidth - (spacingLg * 2), _
-        48, _
-        colorTextSecondary(), _
-        fontSizeMedium
+    On Error Resume Next
+    Set reportTable = targetSheet.ListObjects(tableReportRegistry)
+    On Error GoTo 0
+
+    If Not reportTable Is Nothing Then Exit Sub
+
+    headers = Array( _
+        "reportId", _
+        "reportName", _
+        "description", _
+        "category", _
+        "isEnabled", _
+        "executionProcedure")
+
+    For columnIndex = LBound(headers) To UBound(headers)
+
+        targetSheet.Cells(1, columnIndex + 1).Value = _
+            headers(columnIndex)
+
+    Next columnIndex
+
+    Set reportTable = targetSheet.ListObjects.Add( _
+        xlSrcRange, _
+        targetSheet.Range("A1:F2"), _
+        , xlYes)
+
+    reportTable.Name = tableReportRegistry
+    reportTable.TableStyle = "TableStyleMedium2"
+
+    targetSheet.Columns("A:F").AutoFit
 
 End Sub
