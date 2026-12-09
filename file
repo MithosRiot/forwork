@@ -1,42 +1,30 @@
 
-Public Sub initializeReportRegistry()
+Public Function createComboBox( _
+    ByVal parent As Object, _
+    ByVal controlName As String, _
+    ByVal x As Single, _
+    ByVal y As Single, _
+    ByVal controlWidth As Single) As MSForms.ComboBox
 
-    Dim targetSheet As Worksheet
-    Dim reportTable As ListObject
-    Dim headers As Variant
-    Dim columnIndex As Long
+    Dim control As MSForms.ComboBox
 
-    Set targetSheet = ThisWorkbook.Worksheets(sheetReports)
+    Set control = parent.Controls.Add( _
+        "Forms.ComboBox.1", controlName, True)
 
-    On Error Resume Next
-    Set reportTable = targetSheet.ListObjects(tableReportRegistry)
-    On Error GoTo 0
+    With control
 
-    If Not reportTable Is Nothing Then Exit Sub
+        .Left = x
+        .Top = y
+        .Width = controlWidth
+        .Height = inputHeight
+        .BackColor = colorSurface()
+        .ForeColor = colorTextPrimary()
+        .Font.Name = fontFamily
+        .Font.Size = fontSizeNormal
+        .Style = fmStyleDropDownList
 
-    headers = Array( _
-        "reportId", _
-        "reportName", _
-        "description", _
-        "category", _
-        "isEnabled", _
-        "executionProcedure")
+    End With
 
-    For columnIndex = LBound(headers) To UBound(headers)
+    Set createComboBox = control
 
-        targetSheet.Cells(1, columnIndex + 1).Value = _
-            headers(columnIndex)
-
-    Next columnIndex
-
-    Set reportTable = targetSheet.ListObjects.Add( _
-        xlSrcRange, _
-        targetSheet.Range("A1:F2"), _
-        , xlYes)
-
-    reportTable.Name = tableReportRegistry
-    reportTable.TableStyle = "TableStyleMedium2"
-
-    targetSheet.Columns("A:F").AutoFit
-
-End Sub
+End Function
