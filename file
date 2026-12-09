@@ -1,113 +1,51 @@
-Private WithEvents cmbReportSelection As MSForms.ComboBox
-Private lblReportDescription As MSForms.Label
-
-Set cmbReportSelection = Nothing
-Set lblReportDescription = Nothing
+Public Const tableParameterRegistry As String = "tblParameterRegistry"
 
 
-Private Sub showReports()
+Public Sub initializeParameterRegistry()
 
-    Dim contentWidth As Single
+    Dim targetSheet As Worksheet
+    Dim parameterTable As ListObject
+    Dim headers As Variant
+    Dim columnIndex As Long
 
-    clearContent
+    Set targetSheet = ThisWorkbook.Worksheets(sheetParameters)
 
-    updateHeader "Available Reports", _
-        "Select and generate reports."
+    For Each parameterTable In targetSheet.ListObjects
 
-    contentWidth = pnlContent.InsideWidth - _
-                   (spacingLg * 2)
+        If StrComp(parameterTable.Name, _
+            tableParameterRegistry, vbTextCompare) = 0 Then
 
-    createLabel pnlContent, _
-        "lblSelectReport", _
-        "Select a report", _
-        spacingLg, spacingLg, _
-        contentWidth, 28, _
-        colorTextPrimary(), _
-        fontSizeMedium, True
+            Exit Sub
 
-    Set cmbReportSelection = createComboBox( _
-        pnlContent, _
-        "cmbReportSelection", _
-        spacingLg, 64, _
-        contentWidth)
+        End If
 
-    With cmbReportSelection
+    Next parameterTable
 
-        .ColumnCount = 3
-        .ColumnWidths = CStr(CLng(contentWidth - 18)) & _
-                        " pt;0 pt;0 pt"
+    headers = Array( _
+        "reportId", _
+        "parameterKey", _
+        "parameterLabel", _
+        "parameterType", _
+        "isRequired", _
+        "displayOrder")
 
-    End With
+    For columnIndex = LBound(headers) To UBound(headers)
 
-    Set lblReportDescription = createLabel( _
-        pnlContent, _
-        "lblReportDescription", _
-        "Select an available report.", _
-        spacingLg, 112, _
-        contentWidth, 100, _
-        colorTextSecondary(), _
-        fontSizeNormal)
+        targetSheet.Cells(1, columnIndex + 1).Value = _
+            headers(columnIndex)
 
-    loadAvailableReports
+    Next columnIndex
 
-End Sub
+    Set parameterTable = targetSheet.ListObjects.Add( _
+        xlSrcRange, _
+        targetSheet.Range("A1:F2"), _
+        , xlYes)
 
-Private Sub loadAvailableReports()
+    parameterTable.Name = tableParameterRegistry
+    parameterTable.TableStyle = "TableStyleMedium2"
 
-    Dim reportTable As ListObject
-    Dim reportRow As ListRow
-    Dim reportIndex As Long
-
-    Set reportTable = ThisWorkbook.Worksheets( _
-        sheetReports).ListObjects(tableReportRegistry)
-
-    cmbReportSelection.Clear
-
-    For Each reportRow In reportTable.ListRows
-
-        With reportRow.Range
-
-            If LCase$(Trim$(CStr(.Cells(1, 5).Value))) = "true" _
-                And Len(Trim$(CStr(.Cells(1, 1).Value))) > 0 _
-                And Len(Trim$(CStr(.Cells(1, 2).Value))) > 0 Then
-
-                cmbReportSelection.AddItem _
-                    CStr(.Cells(1, 2).Value)
-
-                reportIndex = cmbReportSelection.ListCount - 1
-
-                cmbReportSelection.List(reportIndex, 1) = _
-                    CStr(.Cells(1, 1).Value)
-
-                cmbReportSelection.List(reportIndex, 2) = _
-                    CStr(.Cells(1, 3).Value)
-
-            End If
-
-        End With
-
-    Next reportRow
-
-    If cmbReportSelection.ListCount = 0 Then
-
-        lblReportDescription.Caption = _
-            "No enabled reports are currently registered."
-
-    End If
-
-End Sub
-
-Private Sub cmbReportSelection_Change()
-
-    If cmbReportSelection.ListIndex < 0 Then Exit Sub
-
-    lblReportDescription.Caption = _
-        cmbReportSelection.List( _
-            cmbReportSelection.ListIndex, 2)
+    targetSheet.Columns("A:F").AutoFit
 
 End Sub
 
 
-Case "btnReports"
-
-    showReports
