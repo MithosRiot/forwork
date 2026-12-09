@@ -1,26 +1,34 @@
 
-Private Sub createNavigationButton( _
-    ByVal controlName As String, _
-    ByVal buttonText As String, _
-    ByVal y As Single)
+Public Sub navigateTo(ByVal pageKey As String)
 
-    Dim targetButton As MSForms.CommandButton
-    Dim eventHandler As clsNavigationButton
+    Select Case pageKey
 
-    Set targetButton = createButton( _
-        pnlNavigation, _
-        controlName, _
-        buttonText, _
-        spacingSm, _
-        y, _
-        navigationWidth - (spacingSm * 2), _
-        colorNavigation(), _
-        colorTextInverse())
+        Case "btnHome"
 
-    Set eventHandler = New clsNavigationButton
+            showHome
 
-    eventHandler.initialize targetButton, Me
+        Case "btnReports"
 
-    navigationHandlers.Add eventHandler, controlName
+            showPlaceholder "Available Reports", _
+                "Select and generate reports."
+
+        Case "btnDataSources"
+
+            showPlaceholder "Data Sources", _
+                "Manage report data sources."
+
+        Case "btnHistory"
+
+            showPlaceholder "Report History", _
+                "Review previous report executions."
+
+        Case "btnSettings"
+
+            showPlaceholder "Settings", _
+                "Manage application preferences."
+
+    End Select
+
+    updateStatus "Ready", "success"
 
 End Sub
