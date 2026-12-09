@@ -1,30 +1,113 @@
+Private WithEvents cmbReportSelection As MSForms.ComboBox
+Private lblReportDescription As MSForms.Label
 
-Public Function createComboBox( _
-    ByVal parent As Object, _
-    ByVal controlName As String, _
-    ByVal x As Single, _
-    ByVal y As Single, _
-    ByVal controlWidth As Single) As MSForms.ComboBox
+Set cmbReportSelection = Nothing
+Set lblReportDescription = Nothing
 
-    Dim control As MSForms.ComboBox
 
-    Set control = parent.Controls.Add( _
-        "Forms.ComboBox.1", controlName, True)
+Private Sub showReports()
 
-    With control
+    Dim contentWidth As Single
 
-        .Left = x
-        .Top = y
-        .Width = controlWidth
-        .Height = inputHeight
-        .BackColor = colorSurface()
-        .ForeColor = colorTextPrimary()
-        .Font.Name = fontFamily
-        .Font.Size = fontSizeNormal
-        .Style = fmStyleDropDownList
+    clearContent
+
+    updateHeader "Available Reports", _
+        "Select and generate reports."
+
+    contentWidth = pnlContent.InsideWidth - _
+                   (spacingLg * 2)
+
+    createLabel pnlContent, _
+        "lblSelectReport", _
+        "Select a report", _
+        spacingLg, spacingLg, _
+        contentWidth, 28, _
+        colorTextPrimary(), _
+        fontSizeMedium, True
+
+    Set cmbReportSelection = createComboBox( _
+        pnlContent, _
+        "cmbReportSelection", _
+        spacingLg, 64, _
+        contentWidth)
+
+    With cmbReportSelection
+
+        .ColumnCount = 3
+        .ColumnWidths = CStr(CLng(contentWidth - 18)) & _
+                        " pt;0 pt;0 pt"
 
     End With
 
-    Set createComboBox = control
+    Set lblReportDescription = createLabel( _
+        pnlContent, _
+        "lblReportDescription", _
+        "Select an available report.", _
+        spacingLg, 112, _
+        contentWidth, 100, _
+        colorTextSecondary(), _
+        fontSizeNormal)
 
-End Function
+    loadAvailableReports
+
+End Sub
+
+Private Sub loadAvailableReports()
+
+    Dim reportTable As ListObject
+    Dim reportRow As ListRow
+    Dim reportIndex As Long
+
+    Set reportTable = ThisWorkbook.Worksheets( _
+        sheetReports).ListObjects(tableReportRegistry)
+
+    cmbReportSelection.Clear
+
+    For Each reportRow In reportTable.ListRows
+
+        With reportRow.Range
+
+            If LCase$(Trim$(CStr(.Cells(1, 5).Value))) = "true" _
+                And Len(Trim$(CStr(.Cells(1, 1).Value))) > 0 _
+                And Len(Trim$(CStr(.Cells(1, 2).Value))) > 0 Then
+
+                cmbReportSelection.AddItem _
+                    CStr(.Cells(1, 2).Value)
+
+                reportIndex = cmbReportSelection.ListCount - 1
+
+                cmbReportSelection.List(reportIndex, 1) = _
+                    CStr(.Cells(1, 1).Value)
+
+                cmbReportSelection.List(reportIndex, 2) = _
+                    CStr(.Cells(1, 3).Value)
+
+            End If
+
+        End With
+
+    Next reportRow
+
+    If cmbReportSelection.ListCount = 0 Then
+
+        lblReportDescription.Caption = _
+            "No enabled reports are currently registered."
+
+    End If
+
+End Sub
+
+Private Sub cmbReportSelection_Change()
+
+    If cmbReportSelection.ListIndex < 0 Then Exit Sub
+
+    lblReportDescription.Caption = _
+        cmbReportSelection.List( _
+            cmbReportSelection.ListIndex, 2)
+
+End Sub
+
+
+Case "btnReports"
+
+    showReports
