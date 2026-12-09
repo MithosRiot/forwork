@@ -1,51 +1,5 @@
-Public Const tableParameterRegistry As String = "tblParameterRegistry"
 
-
-Public Sub initializeParameterRegistry()
-
-    Dim targetSheet As Worksheet
-    Dim parameterTable As ListObject
-    Dim headers As Variant
-    Dim columnIndex As Long
-
-    Set targetSheet = ThisWorkbook.Worksheets(sheetParameters)
-
-    For Each parameterTable In targetSheet.ListObjects
-
-        If StrComp(parameterTable.Name, _
-            tableParameterRegistry, vbTextCompare) = 0 Then
-
-            Exit Sub
-
-        End If
-
-    Next parameterTable
-
-    headers = Array( _
-        "reportId", _
-        "parameterKey", _
-        "parameterLabel", _
-        "parameterType", _
-        "isRequired", _
-        "displayOrder")
-
-    For columnIndex = LBound(headers) To UBound(headers)
-
-        targetSheet.Cells(1, columnIndex + 1).Value = _
-            headers(columnIndex)
-
-    Next columnIndex
-
-    Set parameterTable = targetSheet.ListObjects.Add( _
-        xlSrcRange, _
-        targetSheet.Range("A1:F2"), _
-        , xlYes)
-
-    parameterTable.Name = tableParameterRegistry
-    parameterTable.TableStyle = "TableStyleMedium2"
-
-    targetSheet.Columns("A:F").AutoFit
-
-End Sub
-
-
+drilMonthly	startDate	Start Date	date	TRUE	1
+drilMonthly	endDate	End Date	date	TRUE	2
+tmetricsWeekly	startDate	Start Date	date	TRUE	1
+tmetricsWeekly	endDate	End Date	date	TRUE	2
