@@ -1,34 +1,26 @@
 
-Private Sub showHome()
+Private Sub createNavigationButton( _
+    ByVal controlName As String, _
+    ByVal buttonText As String, _
+    ByVal y As Single)
 
-    Dim contentWidth As Single
+    Dim targetButton As MSForms.CommandButton
+    Dim eventHandler As clsNavigationButton
 
-    clearContent
+    Set targetButton = createButton( _
+        pnlNavigation, _
+        controlName, _
+        buttonText, _
+        spacingSm, _
+        y, _
+        navigationWidth - (spacingSm * 2), _
+        colorNavigation(), _
+        colorTextInverse())
 
-    updateHeader "Home", _
-        "Generate and manage your reports."
+    Set eventHandler = New clsNavigationButton
 
-    contentWidth = pnlContent.InsideWidth - _
-                   (spacingLg * 2)
+    eventHandler.initialize targetButton, Me
 
-    createLabel pnlContent, _
-        "lblWelcomeTitle", _
-        "Welcome to " & appName, _
-        spacingLg, _
-        spacingLg, _
-        contentWidth, _
-        64, _
-        colorTextPrimary(), _
-        fontSizeLarge, True
-
-    createLabel pnlContent, _
-        "lblWelcomeDescription", _
-        "Select a report to begin generating a deliverable.", _
-        spacingLg, _
-        96, _
-        contentWidth, _
-        80, _
-        colorTextSecondary(), _
-        fontSizeNormal
+    navigationHandlers.Add eventHandler, controlName
 
 End Sub
