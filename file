@@ -1,60 +1,34 @@
 
-Private Sub buildStatusBar()
+Private Sub showHome()
 
     Dim contentWidth As Single
-    Dim statusWidth As Single
-    Dim timeWidth As Single
-    Dim showTime As Boolean
 
-    contentWidth = Me.InsideWidth - navigationWidth
-    timeWidth = 100
+    clearContent
 
-    showTime = (contentWidth >= 320)
+    updateHeader "Home", _
+        "Generate and manage your reports."
 
-    statusWidth = contentWidth - (spacingMd * 2)
+    contentWidth = pnlContent.InsideWidth - _
+                   (spacingLg * 2)
 
-    If showTime Then
-
-        statusWidth = statusWidth - _
-                      timeWidth - spacingSm
-
-    End If
-
-    Set pnlStatusBar = createPanel( _
-        Me, _
-        "pnlStatusBar", _
-        navigationWidth, _
-        Me.InsideHeight - footerHeight, _
+    createLabel pnlContent, _
+        "lblWelcomeTitle", _
+        "Welcome to " & appName, _
+        spacingLg, _
+        spacingLg, _
         contentWidth, _
-        footerHeight, _
-        colorSurface())
+        64, _
+        colorTextPrimary(), _
+        fontSizeLarge, True
 
-    Set lblStatus = createLabel( _
-        pnlStatusBar, _
-        "lblStatus", _
-        "Ready", _
-        spacingMd, _
-        spacingSm, _
-        statusWidth, _
-        24, _
-        colorSuccess(), _
-        fontSizeSmall, True)
-
-    If showTime Then
-
-        Set lblStatusTime = createLabel( _
-            pnlStatusBar, _
-            "lblStatusTime", _
-            Format(Now, "hh:mm AM/PM"), _
-            contentWidth - timeWidth - spacingMd, _
-            spacingSm, _
-            timeWidth, _
-            24, _
-            colorTextSecondary(), _
-            fontSizeSmall)
-
-        lblStatusTime.TextAlign = fmTextAlignRight
-
-    End If
+    createLabel pnlContent, _
+        "lblWelcomeDescription", _
+        "Select a report to begin generating a deliverable.", _
+        spacingLg, _
+        96, _
+        contentWidth, _
+        80, _
+        colorTextSecondary(), _
+        fontSizeNormal
 
 End Sub
