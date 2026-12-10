@@ -1,5 +1,51 @@
-
-drilMonthly	startDate	Start Date	date	TRUE	1
-drilMonthly	endDate	End Date	date	TRUE	2
-tmetricsWeekly	startDate	Start Date	date	TRUE	1
-tmetricsWeekly	endDate	End Date	date	TRUE	2
+let
+    allDates = List.RemoveNulls(
+        List.Combine({
+            eroCase[createdDate],
+            icaresInteraction[createdDate]
+        })
+    ),
+    startDate = Date.StartOfYear(List.Min(allDates)),
+    endDate = Date.EndOfYear(List.Max(allDates)),
+    dayCount = Duration.Days(endDate - startDate) + 1,
+    dateList = List.Dates(
+        startDate,
+        dayCount,
+        #duration(1, 0, 0, 0)
+    ),
+    calendarTable = Table.FromList(
+        dateList,
+        Splitter.SplitByNothing(),
+        {"date"}
+    ),
+    typedDate = Table.TransformColumnTypes(
+        calendarTable,
+        {{"date", type date}}
+    ),
+    addYear = Table.AddColumn(
+        typedDate, "year",
+        each Date.Year([date]), Int64.Type
+    ),
+    addMonth = Table.AddColumn(
+        addYear, "month",
+        each Date.Month([date]), Int64.Type
+    ),
+    addMonthYear = Table.AddColumn(
+        addMonth, "monthYear",
+        each Text.Upper(Date.ToText([date], "MMMM yyyy", "en-US")),
+        type text
+    ),
+    addMonthSort = Table.AddColumn(
+        addMonthYear, "monthSort",
+        each [year] * 100 + [month], Int64.Type
+    ),
+    addFiscalYear = Table.AddColumn(
+        addMonthSort, "fiscalYear",
+        each "FY" & Text.End(
+            Text.From(Date.Year(Date.AddMonths([date], 3))),
+            2
+        ),
+        type text
+    )
+in
+    addFiscalYear
