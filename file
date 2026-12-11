@@ -1,51 +1,66 @@
 let
-    allDates = List.RemoveNulls(
-        List.Combine({
-            eroCase[createdDate],
-            icaresInteraction[createdDate]
-        })
+    // Configuration
+    mailboxAddress = "sharedMailbox@domain.com",
+    folderPath = "\Inbox\",
+    subjectContains = "Facility Report",
+    attachmentContains = "Facility",
+
+    // Connect to mailbox
+    source = Exchange.Contents(mailboxAddress),
+    mail = source{[Name="Mail"]}[Data],
+
+    // Filter emails
+    filteredMail = Table.SelectRows(
+        mail,
+        each [Folder Path] = folderPath
+        and [HasAttachments] = true
+        and Text.Contains(
+            [Subject] ?? "",
+            subjectContains,
+            Comparer.OrdinalIgnoreCase
+        )
     ),
-    startDate = Date.StartOfYear(List.Min(allDates)),
-    endDate = Date.EndOfYear(List.Max(allDates)),
-    dayCount = Duration.Days(endDate - startDate) + 1,
-    dateList = List.Dates(
-        startDate,
-        dayCount,
-        #duration(1, 0, 0, 0)
+
+    // Extract attachments
+    expandedAttachments = Table.ExpandTableColumn(
+        filteredMail,
+        "Attachments",
+        {"Name", "AttachmentContent"},
+        {"attachmentName", "attachmentContent"}
     ),
-    calendarTable = Table.FromList(
-        dateList,
-        Splitter.SplitByNothing(),
-        {"date"}
+
+    // Filter Excel files
+    filteredAttachments = Table.SelectRows(
+        expandedAttachments,
+        each [attachmentName] <> null
+        and Text.EndsWith(
+            [attachmentName],
+            ".xlsx",
+            Comparer.OrdinalIgnoreCase
+        )
+        and Text.Contains(
+            [attachmentName],
+            attachmentContains,
+            Comparer.OrdinalIgnoreCase
+        )
     ),
-    typedDate = Table.TransformColumnTypes(
-        calendarTable,
-        {{"date", type date}}
+
+    // Select newest attachment
+    sortedAttachments = Table.Sort(
+        filteredAttachments,
+        {{"DateTimeReceived", Order.Descending}}
     ),
-    addYear = Table.AddColumn(
-        typedDate, "year",
-        each Date.Year([date]), Int64.Type
-    ),
-    addMonth = Table.AddColumn(
-        addYear, "month",
-        each Date.Month([date]), Int64.Type
-    ),
-    addMonthYear = Table.AddColumn(
-        addMonth, "monthYear",
-        each Text.Upper(Date.ToText([date], "MMMM yyyy", "en-US")),
-        type text
-    ),
-    addMonthSort = Table.AddColumn(
-        addMonthYear, "monthSort",
-        each [year] * 100 + [month], Int64.Type
-    ),
-    addFiscalYear = Table.AddColumn(
-        addMonthSort, "fiscalYear",
-        each "FY" & Text.End(
-            Text.From(Date.Year(Date.AddMonths([date], 3))),
-            2
-        ),
-        type text
+
+    latestAttachment =
+        if Table.IsEmpty(sortedAttachments)
+        then error "No matching attachment found."
+        else sortedAttachments{0}[attachmentContent],
+
+    // Open Excel workbook
+    workbook = Excel.Workbook(
+        latestAttachment,
+        null,
+        true
     )
 in
-    addFiscalYear
+    workbook
